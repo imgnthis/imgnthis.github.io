@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I put my resume in the cloud. It costs less than a gumball. | Adam Garner</title>
+  <meta name="description" content="How I built my Cloud Resume Challenge on AWS: S3, CloudFront, a serverless visitor counter, AWS SAM, and GitHub Actions with OIDC.">
+  <!-- This page is one folder down, so ".." goes back up to the main folder. -->
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+  <!-- Same top bar as the home page. The links go back to sections on the home page. -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="../index.html">Adam Garner</a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#education">Education</a></li>
+          <li><a href="../index.html#experience">Experience</a></li>
+          <li><a href="../index.html#skills">Skills</a></li>
+          <li><a href="../index.html#projects">Projects</a></li>
+          <li><a href="../index.html#services">Services</a></li>
+          <li><a href="../index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="post">
+      <div class="container">
+        <p class="back-link"><a href="../index.html">&larr; Back to home</a></p>
+
+        <h1>I put my resume in the cloud. It costs less than a gumball.</h1>
+
+        <p>Most resumes sit in a PDF and wait. Mine runs on AWS, counts its own visitors, and redeploys itself every time I push code. It's my take on the Cloud Resume Challenge, a project Forrest Brazeal created to prove you can build things in the cloud, not just list them.</p>
+
+        <p>I'm studying Cloud Technologies at Ivy Tech, and I wanted something I could point to that says "I built this" instead of "I read about this."</p>
+
+        <p>See it live: <a href="https://d3mlxyli2mu12d.cloudfront.net/" target="_blank" rel="noopener">https://d3mlxyli2mu12d.cloudfront.net/</a><br>
+        See the code: <a href="https://github.com/imgnthis/cloud-resume" target="_blank" rel="noopener">https://github.com/imgnthis/cloud-resume</a></p>
+
+        <h2>What I built</h2>
+
+        <p>The front end is plain HTML and CSS in a private S3 bucket. Nobody can reach the bucket directly. CloudFront sits in front of it, forces HTTPS, and is the only thing allowed to read the files.</p>
+
+        <p>The visitor counter is a small serverless backend. A bit of JavaScript calls an API Gateway endpoint, which runs a Python Lambda function, which adds one to a number in DynamoDB and sends it back. Browsers only let my site read the API's answers, and the API is throttled so nobody can run up my bill by hitting refresh a thousand times.</p>
+
+        <p>The whole backend lives in an AWS SAM template, so it's code instead of a pile of console clicks I'd never remember. Seven tests check the function and the template using pytest and moto, which fakes AWS so the tests never touch the real thing.</p>
+
+        <p>When I push to main, GitHub Actions checks what changed. If the backend changed, the tests run first, and the deploy only happens if they pass. If the site changed, it syncs to S3 and clears the CloudFront cache. GitHub signs in to AWS with OIDC, so each run gets a temporary pass and there are no AWS keys stored anywhere.</p>
+
+        <h2>The security part I'm proud of</h2>
+
+        <p>A pipeline that can create IAM roles could, in theory, create an admin role and take over the account. So I split the access. The role GitHub uses can only run changes on my one stack. The role that makes those changes can only create roles that carry a permissions boundary, and that boundary limits the Lambda to writing its own logs and updating one table. Even if someone edited the template to give the function admin rights, the boundary would still say no.</p>
+
+        <p>A $1 budget alert went in on day one, before anything else. Fear is a great project manager.</p>
+
+        <h2>What broke (the useful part)</h2>
+
+        <ol>
+          <li>My AWS CLI kept saying it had no credentials. It did. They were under a named profile, and I wasn't using it.</li>
+          <li>My system Python's pip was broken, so I installed Python 3.13 to match the Lambda runtime and used a virtual environment. Matching versions saved me from "works on my machine."</li>
+          <li>My first two pipeline runs failed because Windows PowerShell 5.1 slipped an invisible carriage return onto every secret. S3 does not accept bucket names with ghosts in them.</li>
+          <li>CloudFormation needed one more permission to expand the SAM template while running under its own role.</li>
+          <li>GitHub wouldn't let me push workflow files until my CLI sign in had the workflow scope.</li>
+          <li>New GitHub repos put the owner and repo ID numbers in the OIDC login claim. If the AWS trust policy uses the old format, every run gets turned away.</li>
+        </ol>
+
+        <h2>How I worked</h2>
+
+        <p>I used Claude Code as a pair programmer. It proposed each step, showed me every resource and permission, and nothing got created until I said go. I still had to read every policy and understand why it was there, which is where most of the learning happened.</p>
+
+        <h2>The bill</h2>
+
+        <p>Normal traffic costs less than a penny a month, covered by AWS Free plan credits. The counter has already logged visitors I didn't send, which is either great news or a very persistent bot.</p>
+
+        <h2>What's next</h2>
+
+        <p>A Windows Server help desk home lab, and eventually the AWS Cloud Practitioner exam.</p>
+
+        <p class="back-link"><a href="../index.html">&larr; Back to home</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Adam Garner</p>
+    </div>
+  </footer>
+
+</body>
+</html>

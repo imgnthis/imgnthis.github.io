@@ -303,6 +303,48 @@ h2 {
   color: #ffffff;
 }
 
+/* Several buttons in one card: side by side with a gap, wrapping on narrow screens */
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ============================================================
+   Blog posts (pages in the blog folder)
+   ============================================================ */
+.post {
+  padding: 48px 0 64px; /* same breathing room as a section */
+}
+
+.post .container {
+  max-width: 720px; /* shorter lines are easier to read */
+}
+
+.post h1 {
+  color: var(--navy);
+  font-size: 2.2rem;
+  margin: 12px 0 24px;
+}
+
+.post h2 {
+  font-size: 1.4rem;
+  margin: 36px 0 14px;
+}
+
+.post p,
+.post ol {
+  margin: 0 0 16px;
+}
+
+.post li {
+  margin-bottom: 8px;
+}
+
+.back-link {
+  font-weight: 600;
+}
+
 /* ============================================================
    Contact
    ============================================================ */
